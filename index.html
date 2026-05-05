@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تسجيل الطالب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1e2530;
+      --border: #30363d;
+      --accent: #f0a500;
+      --accent2: #e05c00;
+      --text: #e6edf3;
+      --text-muted: #7d8590;
+      --success: #3fb950;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(240,165,0,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 80% 90%, rgba(224,92,0,0.07) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container { position: relative; z-index: 1; width: 100%; max-width: 560px; }
+    .header { text-align: center; margin-bottom: 36px; animation: fadeDown 0.6s ease both; }
+    .logo-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 18px; font-size: 28px; margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(240,165,0,0.25);
+    }
+    h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; }
+    h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .subtitle { margin-top: 8px; color: var(--text-muted); font-size: 0.95rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 36px;
+      animation: fadeUp 0.6s 0.1s ease both;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    }
+    .field { margin-bottom: 22px; }
+    label {
+      display: block; font-size: 0.88rem; font-weight: 600;
+      color: var(--text-muted); margin-bottom: 8px;
+      letter-spacing: 0.3px; text-transform: uppercase;
+    }
+    label .required { color: var(--accent); margin-right: 3px; }
+    input {
+      width: 100%; background: var(--surface2);
+      border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 13px 16px; font-family: 'Tajawal', sans-serif;
+      font-size: 1rem; color: var(--text); outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder { color: var(--text-muted); }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(240,165,0,0.15);
+    }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+    .btn {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; border-radius: 10px;
+      font-family: 'Tajawal', sans-serif; font-size: 1.05rem; font-weight: 700;
+      color: #fff; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 16px rgba(240,165,0,0.3);
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(240,165,0,0.4); }
+    .btn:active { transform: scale(0.98); }
+    .btn.loading { pointer-events: none; opacity: 0.8; }
+    .btn .spinner {
+      display: none; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite; margin: auto;
+    }
+    .btn.loading .btn-text { display: none; }
+    .btn.loading .spinner { display: block; }
+    .success-box { display: none; text-align: center; padding: 32px 24px; animation: fadeUp 0.5s ease both; }
+    .success-box.show { display: block; }
+    .success-icon { font-size: 3rem; margin-bottom: 12px; }
+    .success-box h2 { font-size: 1.4rem; font-weight: 700; color: var(--success); margin-bottom: 8px; }
+    .success-box p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+    .success-data {
+      margin-top: 20px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; text-align: right;
+    }
+    .success-data .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; font-size: 0.93rem;
+    }
+    .success-data .row:not(:last-child) { border-bottom: 1px solid var(--border); }
+    .success-data .lbl { color: var(--text-muted); }
+    .success-data .val { font-weight: 600; }
+    .btn-reset {
+      margin-top: 20px; background: transparent;
+      border: 1.5px solid var(--border); color: var(--text-muted);
+      border-radius: 10px; padding: 10px 24px;
+      font-family: 'Tajawal', sans-serif; font-size: 0.93rem; cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+    .error-msg { color: #f85149; font-size: 0.82rem; margin-top: 5px; display: none; }
+    .field.has-error input { border-color: #f85149; }
+    .field.has-error .error-msg { display: block; }
+    .tg-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,136,204,0.12); border: 1px solid rgba(0,136,204,0.3);
+      color: #29b6f6; border-radius: 8px; padding: 6px 12px;
+      font-size: 0.82rem; font-weight: 600; margin-bottom: 20px;
+    }
+    .vpn-notice {
+      background: rgba(255,180,0,0.08);
+      border: 1.5px solid rgba(255,180,0,0.35);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: #ffd166;
+    }
+    .vpn-notice strong { font-weight: 700; }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp   { from { opacity: 0; transform: translateY(20px);  } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 480px) { .card { padding: 24px 18px; } }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo-badge">🎓</div>
+    <h1>نظام <span>تسجيل الطلاب</span></h1>
+    <p class="subtitle">سجّل اسمك واكتب جهتك</p>
+  </div>
+
+  <div class="card">
+
+    <div id="form-section">
+      <div class="vpn-notice">
+        ⚠️ <strong>تنبيه مهم:</strong> هذا الموقع يرسل البيانات عبر تيليغرام.<br/>
+        إذا كنت في العراق لازم تشغّل <strong>VPN</strong> قبل التسجيل وإلا ما راح توصل البيانات.<br/>
+        VPN مجاني مقترح: <strong>Psiphon</strong> أو <strong>1.1.1.1</strong>
+      </div>
+      <div class="tg-badge">
+        <span>📲</span> البيانات تُرسل مباشرة على تيليغرام
+      </div>
+
+      <div class="field" id="field-name">
+        <label><span class="required">*</span> اسم الطالب</label>
+        <input type="text" id="student-name" placeholder="أدخل الاسم الكامل" maxlength="100" />
+        <div class="error-msg">يرجى إدخال اسم الطالب</div>
+      </div>
+
+      <div class="field" id="field-dir">
+        <label><span class="required">*</span> الجهة / المديرية / الوزارة</label>
+        <input type="text" id="directorate" placeholder="مثلاً: وزارة الصحة، مديرية التربية..." maxlength="200" />
+        <div class="error-msg">يرجى إدخال اسم الجهة أو المديرية</div>
+      </div>
+
+      <hr class="divider"/>
+
+      <button class="btn" id="submit-btn" onclick="submitForm()">
+        <span class="btn-text">✅ تسجيل الآن</span>
+        <div class="spinner"></div>
+      </button>
+    </div>
+
+    <div class="success-box" id="success-section">
+      <div class="success-icon">🎉</div>
+      <h2>تم التسجيل بنجاح!</h2>
+      <p>تم إرسال البيانات إلى تيليغرام ✅</p>
+      <div class="success-data">
+        <div class="row">
+          <span class="lbl">الاسم</span>
+          <span class="val" id="conf-name">—</span>
+        </div>
+        <div class="row">
+          <span class="lbl">الجهة</span>
+          <span class="val" id="conf-dir">—</span>
+        </div>
+        <div class="row">
+          <span class="lbl">وقت التسجيل</span>
+          <span class="val" id="conf-time">—</span>
+        </div>
+      </div>
+      <button class="btn-reset" onclick="resetForm()">⟳ تسجيل طالب آخر</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const BOT_TOKEN = '8764637029:AAFn7rg3IG0cfRTIPZaOnHMwHwk748pYqHA';
+  const CHAT_ID   = '8511351238';
+
+  function formatTime(d) {
+    return d.toLocaleString('ar-IQ', {
+      hour: '2-digit', minute: '2-digit',
+      day: '2-digit', month: '2-digit', year: 'numeric'
+    });
+  }
+
+  function validate() {
+    const name = document.getElementById('student-name').value.trim();
+    const dir  = document.getElementById('directorate').value.trim();
+    document.getElementById('field-name').classList.toggle('has-error', !name);
+    document.getElementById('field-dir').classList.toggle('has-error', !dir);
+    return !!(name && dir);
+  }
+
+  async function sendToTelegram(name, dir, time) {
+    const msg =
+      `📋 *تسجيل طالب جديد*\n\n` +
+      `👤 *الاسم:* ${name}\n` +
+      `🏛 *الجهة:* ${dir}\n` +
+      `🕐 *الوقت:* ${time}`;
+    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'Markdown' })
+    });
+    return res.ok;
+  }
+
+  async function submitForm() {
+    if (!validate()) return;
+    const btn  = document.getElementById('submit-btn');
+    const name = document.getElementById('student-name').value.trim();
+    const dir  = document.getElementById('directorate').value.trim();
+    const now  = new Date();
+    const time = formatTime(now);
+    btn.classList.add('loading');
+    try { await sendToTelegram(name, dir, time); } catch(e) { console.error(e); }
+    document.getElementById('form-section').style.display = 'none';
+    const s = document.getElementById('success-section');
+    s.style.display = 'block';
+    s.classList.add('show');
+    document.getElementById('conf-name').textContent = name;
+    document.getElementById('conf-dir').textContent  = dir;
+    document.getElementById('conf-time').textContent = time;
+    btn.classList.remove('loading');
+  }
+
+  function resetForm() {
+    document.getElementById('student-name').value = '';
+    document.getElementById('directorate').value  = '';
+    document.getElementById('field-name').classList.remove('has-error');
+    document.getElementById('field-dir').classList.remove('has-error');
+    document.getElementById('success-section').style.display = 'none';
+    document.getElementById('success-section').classList.remove('show');
+    document.getElementById('form-section').style.display = 'block';
+  }
+</script>
+</body>
+</html>
